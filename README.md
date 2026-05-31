@@ -1,8 +1,8 @@
-# Exfiltration via Notion
+# exfiltration-via-notion
 
-Projet scolaire — Cours de sécurité réseau.
+Outil d'exfiltration de données utilisant l'API Notion comme canal de transport. Les fichiers sont encodés en base64, découpés en chunks et stockés sous forme de blocs dans une page Notion.
 
-Démonstration d'exfiltration de données en utilisant l'API Notion comme canal de transport, via des blocs de texte encodés en base64.
+Fonctionne avec n'importe quel type de fichier (.txt, .json, .py, binaires, etc.)
 
 ## Prérequis
 
@@ -10,28 +10,44 @@ Démonstration d'exfiltration de données en utilisant l'API Notion comme canal 
 - `curl`
 - `base64` (coreutils)
 - `python3`
-- Un compte Notion avec une intégration et une page partagée
 
-## Configuration
+## Configuration Notion
 
-Avant toute utilisation, remplacer dans **les deux scripts** :
+### 1. Créer une intégration
+
+1. Aller sur [notion.so/my-integrations](https://www.notion.so/my-integrations)
+2. Cliquer **"New integration"**
+3. Donner un nom → copier le **token** généré
+
+### 2. Créer une page et la relier à l'intégration
+
+1. Créer une nouvelle page dans Notion
+2. Cliquer sur **`...`** en haut à droite → **Connections**
+3. Rechercher et sélectionner l'intégration créée → **Connect**
+4. Copier l'**ID de la page** depuis l'URL : `notion.so/`**`<page-id>`**
+
+### 3. Configurer le `.env`
+
+```bash
+cp .env.example .env
+```
+
+Renseigner les valeurs dans `.env` :
 
 ```
-TOKEN="YOUR_NOTION_TOKEN_HERE"   →  ton token d'intégration Notion
-PAGE_ID="..."                    →  l'ID de ta page Notion
+TOKEN=ton_token_notion
+PAGE_ID=id_de_ta_page
 ```
 
 ## Usage
 
-### Exfiltrer un fichier (côté victime)
+### Exfiltrer un fichier
 
 ```bash
 ./exfiltration.sh /chemin/vers/fichier
 ```
 
-Fonctionne avec n'importe quel type de fichier (.txt, .json, .py, binaires, etc.)
-
-### Reconstruire le fichier (côté attaquant)
+### Reconstruire le fichier
 
 ```bash
 ./reconstruct.sh nom_du_fichier
@@ -42,14 +58,10 @@ Le fichier est reconstruit dans le répertoire courant.
 ## Flow
 
 ```
-fichier → base64 → chunks de 1900 chars → blocs Notion
-                                                  ↓
-                             [EXFIL:001/007:fichier.txt] SGVsbG8K...
-                             [EXFIL:002/007:fichier.txt] 3dHJlYW0K...
+fichier → base64 → chunks 1900 chars → blocs Notion
+                                             ↓
+                    [EXFIL:001/007:fichier.txt] SGVsbG8K...
+                    [EXFIL:002/007:fichier.txt] 3dHJlYW0K...
+
+reconstruct → fetch blocs → tri par index → décode base64 → fichier original
 ```
-
-Le script reconstruct récupère les blocs dans l'ordre, reconstitue le base64 et décode le fichier original.
-
-## Contexte pédagogique
-
-Ce projet illustre le concept de "Living Off Trusted Sites" (LOTS) : utiliser des services légitimes et reconnus (ici Notion) comme canal d'exfiltration pour contourner les filtrages réseau classiques.

@@ -1,11 +1,18 @@
 #!/bin/bash
 HISTFILE=/dev/null
 
-TOKEN="YOUR_NOTION_TOKEN_HERE"
-PAGE_ID="37151b6803c380fcb1b1f5873bebd695"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$SCRIPT_DIR/.env" ]; then
+    source "$SCRIPT_DIR/.env"
+fi
 
 if [ $# -ne 1 ]; then
     echo "Usage: $0 <filename>"
+    exit 1
+fi
+
+if [ -z "$TOKEN" ] || [ -z "$PAGE_ID" ]; then
+    echo "[-] TOKEN and PAGE_ID must be set in .env"
     exit 1
 fi
 
